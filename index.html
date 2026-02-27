@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de Programacion Bio Python</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f0d;
+            --bg-secondary: #111916;
+            --bg-card: #151d19;
+            --fg-primary: #e8f0ec;
+            --fg-secondary: #8a9e94;
+            --accent: #00d47e;
+            --accent-dim: #00a862;
+            --border: #243028;
+            --code-bg: #0d1410;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--fg-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Background Effects */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 212, 126, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 126, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 212, 126, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .bg-glow-1 { top: -200px; left: -200px; }
+        .bg-glow-2 { bottom: -300px; right: -200px; animation-delay: -10s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 30px) scale(1.1); }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 300px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            border-right: 1px solid var(--border);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .sidebar-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--fg-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+        }
+
+        .sidebar-subtitle {
+            font-size: 1rem;
+            color: var(--accent);
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--fg-secondary);
+            padding: 1rem 1.5rem 0.5rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            color: var(--fg-secondary);
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 212, 126, 0.05);
+            color: var(--fg-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 212, 126, 0.1);
+            border-left-color: var(--accent);
+            color: var(--fg-primary);
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .nav-item-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Sub navigation */
+        .sub-nav {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .sub-nav.open {
+            max-height: 300px;
+        }
+
+        .sub-nav-item {
+            padding: 0.75rem 1.5rem 0.75rem 3.5rem;
+            font-size: 0.9rem;
+            color: var(--fg-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sub-nav-item::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .sub-nav-item:hover {
+            color: var(--accent);
+            background: rgba(0, 212, 126, 0.03);
+        }
+
+        .sub-nav-item:hover::before {
+            background: var(--accent-dim);
+        }
+
+        .sub-nav-item.active {
+            color: var(--accent);
+        }
+
+        .sub-nav-item.active::before {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 300px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content-header {
+            padding: 2rem 3rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(17, 25, 22, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .page-subtitle {
+            color: var(--fg-secondary);
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .content-body {
+            padding: 2rem 3rem;
+        }
+
+        /* Command Cards */
+        .command-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .command-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .command-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .command-card:hover {
+            border-color: var(--accent-dim);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 212, 126, 0.1);
+        }
+
+        .command-card:hover::before {
+            opacity: 1;
+        }
+
+        .command-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+
+        .command-desc {
+            font-size: 0.9rem;
+            color: var(--fg-secondary);
+            line-height: 1.6;
+        }
+
+        /* Hide content when not active */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* PDF Viewer */
+        .pdf-viewer {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pdf-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(135deg, rgba(0, 212, 126, 0.05) 0%, transparent 100%);
+        }
+
+        .pdf-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .pdf-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .pdf-meta {
+            font-size: 0.85rem;
+            color: var(--fg-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .pdf-content {
+            padding: 2.5rem;
+            max-height: calc(100vh - 250px);
+            overflow-y: auto;
+            line-height: 1.9;
+        }
+
+        .pdf-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .pdf-content::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .pdf-content::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .pdf-content::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-dim);
+        }
+
+        .pdf-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .pdf-section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: var(--fg-primary);
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pdf-subsection-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 1.5rem 0 1rem;
+            color: var(--accent);
+        }
+
+        .pdf-text {
+            color: var(--fg-secondary);
+            margin-bottom: 1rem;
+            text-align: justify;
+            font-size: 0.95rem;
+        }
+
+        .pdf-formula {
+            background: var(--code-bg);
+            padding: 1.25rem 1.5rem;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            margin: 1.25rem 0;
+            border-left: 3px solid var(--accent);
+            overflow-x: auto;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+
+        .pdf-code {
+            background: var(--code-bg);
+            padding: 1.25rem;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            margin: 1.25rem 0;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.6;
+        }
+
+        .pdf-example {
+            background: rgba(0, 212, 126, 0.05);
+            border: 1px solid var(--accent-dim);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .pdf-example-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        .pdf-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+
+        .pdf-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--fg-secondary);
+        }
+
+        .pdf-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        .pdf-reference {
+            font-size: 0.85rem;
+            color: var(--fg-secondary);
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(36, 48, 40, 0.5);
+        }
+
+        .pdf-reference:last-child {
+            border-bottom: none;
+        }
+
+        /* Mobile Toggle */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 200;
+            width: 44px;
+            height: 44px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--fg-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: flex;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .content-header {
+                padding: 1rem 1.5rem;
+                padding-top: 4.5rem;
+            }
+
+            .content-body {
+                padding: 1.5rem;
+            }
+
+            .command-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pdf-content {
+                padding: 1.5rem;
+                max-height: calc(100vh - 350px);
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Mobile Toggle -->
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1 class="sidebar-title">Curso de Programacion Bio Python</h1>
+            <p class="sidebar-subtitle">Sofia Jaramillo</p>
+        </div>
+
+        <nav class="nav-section">
+            <div class="nav-label">Contenido</div>
+            
+            <div class="nav-item active" data-section="comandos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span class="nav-item-text">Comandos Clase 9</span>
+            </div>
+            
+            <div class="sub-nav open" id="subNavComandos">
+                <div class="sub-nav-item active" data-pdf="none">Ver Comandos</div>
+                <div class="sub-nav-item" data-pdf="pdf1">Ecuaciones Cuadraticas</div>
+                <div class="sub-nav-item" data-pdf="pdf2">Condicionales Python</div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Comandos Section -->
+        <div class="content-section active" id="section-comandos">
+            <header class="content-header">
+                <h2 class="page-title">Comandos Clase 9</h2>
+                <p class="page-subtitle">Fundamentos de Python para biocomputacion</p>
+            </header>
+
+            <div class="content-body">
+                <!-- Command Grid -->
+                <div id="commandView">
+                    <div class="command-grid">
+                        <div class="command-card">
+                            <div class="command-name">print()</div>
+                            <div class="command-desc">Imprime un mensaje o valor en la consola. Es la funcion basica de salida de datos en Python.</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">print(f"...")</div>
+                            <div class="command-desc">f-string: Permite insertar variables directamente dentro de una cadena usando llaves {}. Ejemplo: print(f"Hola {nombre}")</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">input()</div>
+                            <div class="command-desc">Captura datos ingresados por el usuario desde el teclado. Retorna siempre una cadena (string).</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">float()</div>
+                            <div class="command-desc">Convierte un valor a numero decimal (punto flotante). Ejemplo: float("3.14") devuelve 3.14</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">int()</div>
+                            <div class="command-desc">Convierte un valor a numero entero. Trunca decimales si es necesario. Ejemplo: int(3.9) devuelve 3</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">array()</div>
+                            <div class="command-desc">Crea un arreglo numerico eficiente. Requiere el modulo array o numpy. Permite almacenar datos homogeneos.</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">numpy</div>
+                            <div class="command-desc">Libreria fundamental para computacion cientifica. Proporciona arrays multidimensionales y funciones matematicas optimizadas.</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">import</div>
+                            <div class="command-desc">Importa modulos o librerias externas para usar sus funcionalidades. Sintaxis: import modulo o from modulo import funcion</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">math</div>
+                            <div class="command-desc">Modulo con funciones matematicas avanzadas: sqrt(), sin(), cos(), log(), pi, e, ceil(), floor(), entre otras.</div>
+                        </div>
+
+                        <div class="command-card">
+                            <div class="command-name">for</div>
+                            <div class="command-desc">Bucle que itera sobre una secuencia. Fundamental para recorrer listas, rangos, strings y otras estructuras iterables.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF 1 View -->
+                <div id="pdf1View" style="display: none;">
+                    <div class="pdf-viewer">
+                        <div class="pdf-header">
+                            <div class="pdf-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a0f0d" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="pdf-title">Una Nueva Perspectiva sobre un Antiguo Problema: El Metodo de Po-Shen Loh para Ecuaciones Cuadraticas</div>
+                                <div class="pdf-meta">Compilado a partir de fuentes academicas y divulgativas | 27 de febrero de 2026</div>
+                            </div>
+                        </div>
+                        <div class="pdf-content">
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">Resumen</h3>
+                                <p class="pdf-text">Durante miles de anos, la humanidad ha buscado metodos para resolver ecuaciones cuadraticas. Desde los babilonios hasta la formula general que se ensena hoy en dia, el problema ha sido un pilar del algebra. En 2019, el matematico Po-Shen Loh presento una reinterpretacion de este proceso, destilando la logica de la completacion de cuadrados y las relaciones de Vieta en un metodo intuitivo y mecanico que elimina la necesidad de "adivinar" numeros en la factorizacion. Este articulo expone dicho metodo, su fundamento logico y su potencia a traves de ejemplos, demostrando por que representa una mejora conceptual significativa en la ensenanza del algebra elemental.</p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">1. Introduccion: Un Hallazgo en la Historia de las Matematicas</h3>
+                                <p class="pdf-text">La ecuacion cuadratica, en su forma estandar ax² + bx + c = 0, ha sido resuelta con exito durante mas de 4000 anos. Las tablillas de arcilla de la antigua Babilonia ya contenian problemas que derivaban en soluciones cuadraticas, aunque su enfoque era mas geometrico que algebraico [citation:6]. Con el tiempo, las matematicas griegas, indias, persas y europeas refinaron el proceso hasta llegar a la formula cuadratica actual y al metodo de completacion de cuadrados, una tecnica que, si bien es efectiva, suele resultar poco intuitiva para los estudiantes.</p>
+                                <p class="pdf-text">En otono de 2019, el profesor Po-Shen Loh de la Universidad Carnegie Mellon, mientras preparaba materiales didacticos, se topo con una forma de articular la solucion que le resulto sorprendentemente simple y que, tras una exhaustiva busqueda, no encontro documentada de manera explicita en la literatura moderna [citation:2][citation:7]. Lejos de descubrir una nueva propiedad matematica, Loh redescubrio y reorganizo la logica subyacente, combinando el conocimiento ancestral de la suma y producto de dos numeros con un enfoque de promedios, creando asi un algoritmo claro y directo [citation:8].</p>
+                                <p class="pdf-text">Este metodo no solo simplifica los calculos, sino que tambien proporciona una vision mas profunda de la relacion entre los coeficientes de la ecuacion y sus raices, evitando la "adivinacion" inherente a la factorizacion clasica [citation:5][citation:9].</p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">2. La Base Conceptual: Suma, Producto y Promedio</h3>
+                                <p class="pdf-text">El metodo de Loh se asienta sobre dos pilares fundamentales, conocidos desde hace siglos pero raramente conjugados de esta manera:</p>
+                                
+                                <h4 class="pdf-subsection-title">1. Relaciones de Vieta</h4>
+                                <p class="pdf-text">Si tenemos una ecuacion cuadratica de la forma x² + Bx + C = 0 (donde el coeficiente principal es 1), y asumimos que sus raices son r y s, entonces la ecuacion factorizada es (x - r)(x - s) = 0. Al expandir esta expresion, obtenemos:</p>
+                                <div class="pdf-formula">(x - r)(x - s) = x² - (r + s)x + rs</div>
+                                <p class="pdf-text">Por lo tanto, comparando con la ecuacion original, se deducen las dos relaciones clave:</p>
+                                <div class="pdf-formula">Suma de raices: r + s = -B        (1)
+Producto de raices: r · s = C       (2)</div>
+                                <p class="pdf-text">El problema se reduce a encontrar dos numeros que cumplan estas dos condiciones [citation:2][citation:5].</p>
+
+                                <h4 class="pdf-subsection-title">2. El Principio del Promedio</h4>
+                                <p class="pdf-text">Dados dos numeros r y s, su promedio es simplemente (r+s)/2. La clave del metodo de Loh es darse cuenta de que, si conocemos la suma de los numeros (de la ecuacion 1), conocemos su promedio. Este promedio es el punto medio exacto entre las dos raices. Por lo tanto, si el promedio es m, las dos raices estaran a la misma distancia u de este punto medio. Es decir:</p>
+                                <div class="pdf-formula">r = m - u  y  s = m + u    donde    m = (r + s)/2 = -B/2    (3)</div>
+                                <p class="pdf-text">Esta parametrizacion garantiza automaticamente que se cumple la condicion de la suma, independientemente del valor de u [citation:2][citation:6].</p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">3. El Metodo Paso a Paso</h3>
+                                <p class="pdf-text">Con estas premisas, el metodo de Po-Shen Loh se convierte en un proceso mecanico que evita la completacion de cuadrados tradicional y la factorizacion por tanteo.</p>
+
+                                <h4 class="pdf-subsection-title">3.1. Descripcion del Algoritmo</h4>
+                                <p class="pdf-text">Para resolver una ecuacion cuadratica de la forma x² + Bx + C = 0:</p>
+                                
+                                <p class="pdf-text"><strong>Paso 1 - Calcular el promedio:</strong> Se determina el punto medio de las dos raices usando la suma. Dado que r + s = -B, entonces el promedio m es:</p>
+                                <div class="pdf-formula">m = -B/2</div>
+
+                                <p class="pdf-text"><strong>Paso 2 - Plantear la estructura de las raices:</strong> Sabemos que las raices r y s tendran la forma m ± u, donde u es un numero real o complejo que debemos encontrar.</p>
+                                <div class="pdf-formula">r = m + u  y  s = m - u</div>
+
+                                <p class="pdf-text"><strong>Paso 3 - Resolver para u usando el producto:</strong> Sustituimos esta forma en la ecuacion del producto (relacion de Vieta 2), r · s = C:</p>
+                                <div class="pdf-formula">(m + u)(m - u) = C</div>
+                                <p class="pdf-text">Esto es una diferencia de cuadrados, una identidad notable que simplifica enormemente el proceso [citation:3][citation:6]:</p>
+                                <div class="pdf-formula">m² - u² = C</div>
+                                <p class="pdf-text">Despejando u²:</p>
+                                <div class="pdf-formula">u² = m² - C</div>
+
+                                <p class="pdf-text"><strong>Paso 4 - Encontrar u y las raices:</strong> Si u² es un numero (positivo, negativo o cero), entonces u es su raiz cuadrada. A diferencia del metodo de completacion de cuadrados clasico, aqui solo necesitamos un valor de u que funcione, aunque tomaremos el valor principal positivo por convencion [citation:1][citation:4].</p>
+                                <div class="pdf-formula">u = √(m² - C)</div>
+                                <p class="pdf-text">Finalmente, las dos raices son:</p>
+                                <div class="pdf-formula">x = m ± u = -B/2 ± √((-B/2)² - C)</div>
+                                <p class="pdf-text">que es, efectivamente, la formula cuadratica simplificada para el caso a = 1.</p>
+
+                                <h4 class="pdf-subsection-title">3.2. Ejemplos de Aplicacion</h4>
+                                <p class="pdf-text">Veamos dos ejemplos que ilustran la potencia y claridad del metodo.</p>
+
+                                <div class="pdf-example">
+                                    <div class="pdf-example-title">Ejemplo 1: Raices reales y distintas</div>
+                                    <p class="pdf-text">Resolvamos la ecuacion x² - 2x - 24 = 0.</p>
+                                    <p class="pdf-text"><strong>Paso 1 (Promedio):</strong> Aqui B = -2, por lo que m = -(-2)/2 = 1.</p>
+                                    <p class="pdf-text"><strong>Paso 2 (Forma de las raices):</strong> Las raices son 1 + u y 1 - u.</p>
+                                    <p class="pdf-text"><strong>Paso 3 (Resolver para u):</strong> El producto debe ser C = -24. Entonces:</p>
+                                    <div class="pdf-formula">(1 + u)(1 - u) = 1 - u² = -24  ==>  u² = 25</div>
+                                    <p class="pdf-text"><strong>Paso 4 (Resultado):</strong> Tomamos u = 5 (ya que 5² = 25). Las raices son 1 + 5 = 6 y 1 - 5 = -4. Efectivamente, 6 + (-4) = 2 y 6 · (-4) = -24 [citation:2][citation:5].</p>
+                                </div>
+
+                                <div class="pdf-example">
+                                    <div class="pdf-example-title">Ejemplo 2: Raices complejas</div>
+                                    <p class="pdf-text">Resolvamos la ecuacion x² - 4x + 13 = 0.</p>
+                                    <p class="pdf-text"><strong>Paso 1 (Promedio):</strong> B = -4, entonces m = -(-4)/2 = 2.</p>
+                                    <p class="pdf-text"><strong>Paso 2 (Forma de las raices):</strong> Las raices son 2 + u y 2 - u.</p>
+                                    <p class="pdf-text"><strong>Paso 3 (Resolver para u):</strong> El producto es C = 13. Por tanto:</p>
+                                    <div class="pdf-formula">(2 + u)(2 - u) = 4 - u² = 13  ==>  u² = -9</div>
+                                    <p class="pdf-text"><strong>Paso 4 (Resultado):</strong> Tomamos u = 3i (ya que (3i)² = -9). Las raices son 2 + 3i y 2 - 3i, un par conjugado.</p>
+                                </div>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">4. Conexion con la Formula General y la Logica de Existencia</h3>
+                                <p class="pdf-text">Una de las contribuciones mas sutiles pero importantes de Loh es la limpieza logica del proceso. La mayoria de las derivaciones de la formula cuadratica parten del supuesto de que las raices existen para luego encontrarlas, lo que implica un conocimiento avanzado (como el Teorema Fundamental del Algebra) o una circularidad en la demostracion [citation:4][citation:8].</p>
+                                <p class="pdf-text">El metodo de Loh evita este problema. Comienza con la certeza de que si existieran dos numeros r y s que cumplen r + s = -B y rs = C, entonces serian las raices. Luego, demuestra constructivamente que siempre se puede encontrar un valor para u (dado que u² = m² - C siempre es un numero bien definido en el plano complejo), lo que a su vez construye los numeros r y s que satisfacen esas condiciones. Es una demostracion constructiva y directa que no requiere asumir la existencia a priori [citation:1][citation:4].</p>
+                                <p class="pdf-text">Para una ecuacion general ax² + bx + c = 0, basta con dividir toda la ecuacion entre a para obtener la forma normalizada x² + (b/a)x + (c/a) = 0. Aplicando el metodo, obtenemos la formula cuadratica general [citation:6]:</p>
+                                <div class="pdf-formula">x = -b/(2a) ± √(b² - 4ac)/(2a) = (-b ± √(b² - 4ac))/(2a)</div>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">5. Conclusion: Implicaciones Pedagogicas</h3>
+                                <p class="pdf-text">El metodo de Po-Shen Loh es mas que un simple truco algebraico; es una reorganizacion didactica del conocimiento. Al eliminar la necesidad de "adivinar y comprobar" en la factorizacion y evitar la parafernalia tecnica de la completacion de cuadrados, presenta la resolucion de ecuaciones cuadraticas como un problema logico y secuencial [citation:7][citation:9].</p>
+                                <p class="pdf-text">Se basa en conceptos fundamentales (promedio, diferencia de cuadrados, relaciones de Vieta) que los estudiantes ya conocen o estan en disposicion de aprender de forma natural. Al hacer explicita la relacion entre los coeficientes y la simetria de las raices alrededor de su promedio, el metodo de Loh no solo ensena a resolver la ecuacion, sino que explica por que la solucion tiene la forma que tiene. Por esta razon, tiene el potencial de convertirse en el nuevo estandar de ensenanza, reemplazando a un metodo de 4000 anos de antiguedad con una perspectiva mas fresca y humana [citation:6][citation:9].</p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">Referencias</h3>
+                                <div class="pdf-reference">[1] Po-Shen Loh. (2019). Quadratic Method: Detailed Explanation. https://poshenloh.com/quadraticdetail</div>
+                                <div class="pdf-reference">[2] Po-Shen Loh. (2019). Quadratic Method: Completing the Square. https://poshenloh.com/quadraticcompsqr</div>
+                                <div class="pdf-reference">[3] Po-Shen Loh. (2019). Quadratic Method: Existence Logic. https://poshenloh.com/quadraticlogicexist</div>
+                                <div class="pdf-reference">[4] Po-Shen Loh. (2019). Quadratic Method: Related Work. https://poshenloh.com/quadraticrelated</div>
+                                <div class="pdf-reference">[5] Emory University. (s.f.). Quadratic Equations, Po-Shen Loh's Method, Depressed Terms, and Viete's Formulas. https://math.oxford.emory.edu/site/math108/quadratics/</div>
+                                <div class="pdf-reference">[6] Emerging Technology from the arXiv. (2019). A new way to make quadratic equations easy. MIT Technology Review. https://www.technologyreview.com/2019/12/06/131673/a-new-way-to-make-quadratic-equations-easy/</div>
+                                <div class="pdf-reference">[7] David Nield. (2019). Math Genius Has Devised a Wildly Simple New Way to Solve Quadratic Equations. ScienceAlert. https://www.sciencealert.com/math-genius-finally-discovers-easy-way-to-solve-quadratic-equations-after-4-000-years</div>
+                                <div class="pdf-reference">[8] Martin Rathgeb. (2025). BPE 2 Einheitsubergreifend: Aufgabe 1 Po-Shen Loh. Zentrum fur Schulqualitat und Lehrerbildung Baden-Wurttemberg. https://mathe-arbeitsheft.zsl-bw.de/xwiki/bin/view/Eingangsklasse/BPE2/</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF 2 View -->
+                <div id="pdf2View" style="display: none;">
+                    <div class="pdf-viewer">
+                        <div class="pdf-header">
+                            <div class="pdf-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a0f0d" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="pdf-title">Guia Rapida de Condicionales en Python</div>
+                                <div class="pdf-meta">Resumen Tecnico | 27 de febrero de 2026</div>
+                            </div>
+                        </div>
+                        <div class="pdf-content">
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">Resumen</h3>
+                                <p class="pdf-text">Este documento presenta un resumen conciso de los diferentes tipos de estructuras condicionales disponibles en Python, desde las mas basicas hasta las mas avanzadas, incluyendo ejemplos practicos y casos de uso comunes.</p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">1. Condicionales Basicos</h3>
+                                
+                                <h4 class="pdf-subsection-title">1.1 Condicional if</h4>
+                                <p class="pdf-text">La estructura mas simple evalua una condicion y ejecuta un bloque si es verdadera.</p>
+                                <div class="pdf-code">edad = 18
+if edad >= 18:
+    print("Eres mayor de edad")</div>
+                                <p class="pdf-text"><em>Listing 1: if simple</em></p>
+
+                                <h4 class="pdf-subsection-title">1.2 Condicional if-else</h4>
+                                <p class="pdf-text">Proporciona una alternativa cuando la condicion es falsa.</p>
+                                <div class="pdf-code">temperatura = 25
+if temperatura > 30:
+    print("Hace calor")
+else:
+    print("Temperatura agradable")</div>
+                                <p class="pdf-text"><em>Listing 2: if-else</em></p>
+
+                                <h4 class="pdf-subsection-title">1.3 Condicional if-elif-else</h4>
+                                <p class="pdf-text">Permite evaluar multiples condiciones en secuencia.</p>
+                                <div class="pdf-code">nota = 85
+if nota >= 90:
+    calificacion = "A"
+elif nota >= 80:
+    calificacion = "B"
+elif nota >= 70:
+    calificacion = "C"
+else:
+    calificacion = "F"</div>
+                                <p class="pdf-text"><em>Listing 3: if-elif-else</em></p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">2. Condicionales Anidados</h3>
+                                
+                                <h4 class="pdf-subsection-title">2.1 Anidamiento Simple</h4>
+                                <p class="pdf-text">Condicionales dentro de otros condicionales.</p>
+                                <div class="pdf-code">usuario = "admin"
+contrasena = "1234"
+
+if usuario == "admin":
+    if contrasena == "1234":
+        print("Acceso concedido")
+    else:
+        print("Contrasena incorrecta")
+else:
+    print("Usuario no valido")</div>
+                                <p class="pdf-text"><em>Listing 4: condicionales anidados</em></p>
+
+                                <h4 class="pdf-subsection-title">2.2 Buenas Practicas</h4>
+                                <p class="pdf-text">Evitar anidamientos profundos usando operadores logicos.</p>
+                                <div class="pdf-code">if usuario == "admin" and contrasena == "1234":
+    print("Acceso concedido")
+else:
+    print("Acceso denegado")</div>
+                                <p class="pdf-text"><em>Listing 5: alternativa con operadores</em></p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">3. Operadores de Comparacion y Logicos</h3>
+                                
+                                <h4 class="pdf-subsection-title">3.1 Operadores de Comparacion</h4>
+                                <ul class="pdf-list">
+                                    <li><code>==</code> : Igual a</li>
+                                    <li><code>!=</code> : Diferente de</li>
+                                    <li><code>></code> : Mayor que</li>
+                                    <li><code>&lt;</code> : Menor que</li>
+                                    <li><code>>=</code> : Mayor o igual</li>
+                                    <li><code>&lt;=</code> : Menor o igual</li>
+                                </ul>
+
+                                <h4 class="pdf-subsection-title">3.2 Operadores Logicos</h4>
+                                <ul class="pdf-list">
+                                    <li><code>and</code> : Y logico</li>
+                                    <li><code>or</code> : O logico</li>
+                                    <li><code>not</code> : Negacion</li>
+                                </ul>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">4. Condicionales con Estructuras de Datos</h3>
+                                
+                                <h4 class="pdf-subsection-title">4.1 Verificacion en Listas</h4>
+                                <div class="pdf-code">frutas = ["manzana", "banana", "naranja"]
+if "manzana" in frutas:
+    print("Manzana esta en la lista")</div>
+                                <p class="pdf-text"><em>Listing 6: pertenencia en listas</em></p>
+
+                                <h4 class="pdf-subsection-title">4.2 Verificacion en Diccionarios</h4>
+                                <div class="pdf-code">usuario = {"nombre": "Ana", "edad": 25}
+if "email" in usuario:
+    print("Email:", usuario["email"])
+else:
+    print("Email no registrado")</div>
+                                <p class="pdf-text"><em>Listing 7: existencia en diccionarios</em></p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">5. Condicionales con Valores Vacios</h3>
+                                
+                                <h4 class="pdf-subsection-title">5.1 Evaluacion de Veracidad</h4>
+                                <p class="pdf-text">Python evalua ciertos valores como False:</p>
+                                <ul class="pdf-list">
+                                    <li>None</li>
+                                    <li>False</li>
+                                    <li>Cero en numericos</li>
+                                    <li>Colecciones vacias</li>
+                                </ul>
+                                <div class="pdf-code">lista = []
+if lista:  # Equivalente a if len(lista) > 0
+    print("Lista tiene elementos")
+else:
+    print("Lista vacia")</div>
+                                <p class="pdf-text"><em>Listing 8: evaluacion de veracidad</em></p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">6. Expresiones Condicionales</h3>
+                                
+                                <h4 class="pdf-subsection-title">6.1 Operador Ternario</h4>
+                                <p class="pdf-text">Forma compacta de if-else en una linea.</p>
+                                <div class="pdf-code">edad = 20
+mensaje = "Mayor" if edad >= 18 else "Menor"
+print(f"Eres {mensaje} de edad")</div>
+                                <p class="pdf-text"><em>Listing 9: operador ternario</em></p>
+
+                                <h4 class="pdf-subsection-title">6.2 Ejemplo Practico</h4>
+                                <div class="pdf-code">numeros = [1, 2, 3, 4, 5]
+pares = [x for x in numeros if x % 2 == 0]
+print(f"Pares: {pares}")</div>
+                                <p class="pdf-text"><em>Listing 10: uso del ternario</em></p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">7. Condicionales Avanzados</h3>
+                                
+                                <h4 class="pdf-subsection-title">7.1 Match-Case (Python 3.10+)</h4>
+                                <p class="pdf-text">Estructura similar a switch-case en otros lenguajes.</p>
+                                <div class="pdf-code">def procesar_comando(comando):
+    match comando.split():
+        case ["saludar", nombre]:
+            print(f"Hola, {nombre}!")
+        case ["sumar", a, b]:
+            print(int(a) + int(b))
+        case ["ayuda"]:
+            print("Comandos: saludar, sumar")
+        case _:
+            print("Comando no reconocido")
+
+procesar_comando("saludar Ana")</div>
+                                <p class="pdf-text"><em>Listing 11: match-case</em></p>
+
+                                <h4 class="pdf-subsection-title">7.2 Condicionales con any() y all()</h4>
+                                <div class="pdf-code">numeros = [1, 2, 3, 4, 5]
+
+if any(x > 3 for x in numeros):
+    print("Hay numeros > 3")
+
+if all(x < 10 for x in numeros):
+    print("Todos son < 10")</div>
+                                <p class="pdf-text"><em>Listing 12: any y all</em></p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">8. Errores Comunes</h3>
+                                
+                                <h4 class="pdf-subsection-title">8.1 Asignacion vs Comparacion</h4>
+                                <div class="pdf-code"># Error comun
+if x = 5:  # Esto da error
+    print("x es 5")
+
+# Correcto
+if x == 5:
+    print("x es 5")</div>
+                                <p class="pdf-text"><em>Listing 13: error comun</em></p>
+
+                                <h4 class="pdf-subsection-title">8.2 Indentacion Incorrecta</h4>
+                                <p class="pdf-text">Python usa indentacion para definir bloques.</p>
+                                <div class="pdf-code">if condicion:
+    print("Este codigo esta dentro del if")
+    print("Tambien esta dentro")
+print("Este codigo esta fuera del if")</div>
+                                <p class="pdf-text"><em>Listing 14: indentacion correcta</em></p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">9. Conclusion</h3>
+                                <p class="pdf-text">Los condicionales en Python son versatiles y expresivos. Desde el simple if hasta el moderno match-case, ofrecen multiples formas de controlar el flujo del programa. La clave esta en elegir la estructura mas apropiada para cada situacion, manteniendo el codigo legible y eficiente.</p>
+                            </div>
+
+                            <div class="pdf-section">
+                                <h3 class="pdf-section-title">Referencias</h3>
+                                <div class="pdf-reference">[1] Python Software Foundation. (2024). Documentacion oficial de Python. https://docs.python.org/3/</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize variables first
+        const sidebar = document.getElementById('sidebar');
+        const mobileToggle = document.getElementById('mobileToggle');
+        const navItems = document.querySelectorAll('.nav-item');
+        const subNavItems = document.querySelectorAll('.sub-nav-item');
+        const commandView = document.getElementById('commandView');
+        const pdf1View = document.getElementById('pdf1View');
+        const pdf2View = document.getElementById('pdf2View');
+
+        // Mobile menu toggle
+        mobileToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('open');
+        });
+
+        // Close sidebar on mobile when clicking outside
+        document.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+                    sidebar.classList.remove('open');
+                }
+            }
+        });
+
+        // Navigation items click handler
+        navItems.forEach(function(item) {
+            item.addEventListener('click', function() {
+                navItems.forEach(function(nav) {
+                    nav.classList.remove('active');
+                });
+                item.classList.add('active');
+                
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                }
+            });
+        });
+
+        // Sub navigation items click handler
+        subNavItems.forEach(function(item) {
+            item.addEventListener('click', function() {
+                const pdf = item.dataset.pdf;
+                
+                // Update active sub nav item
+                subNavItems.forEach(function(sub) {
+                    sub.classList.remove('active');
+                });
+                item.classList.add('active');
+                
+                // Hide all views first
+                commandView.style.display = 'none';
+                pdf1View.style.display = 'none';
+                pdf2View.style.display = 'none';
+                
+                // Show the selected view
+                if (pdf === 'none') {
+                    commandView.style.display = 'block';
+                } else if (pdf === 'pdf1') {
+                    pdf1View.style.display = 'block';
+                } else if (pdf === 'pdf2') {
+                    pdf2View.style.display = 'block';
+                }
+                
+                // Close mobile menu
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                }
+            });
+        });
+
+        // Add hover effect to command cards with JS
+        const commandCards = document.querySelectorAll('.command-card');
+        commandCards.forEach(function(card) {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Staggered entrance animation for command cards
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry, index) {
+                if (entry.isIntersecting) {
+                    const delay = Array.from(commandCards).indexOf(entry.target) * 50;
+                    setTimeout(function() {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, delay);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        commandCards.forEach(function(card) {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
